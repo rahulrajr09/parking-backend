@@ -7,9 +7,14 @@ let slots = [
   { id: 3, slotNumber: 'B1', floor: 2, type: 'bike', status: 'available' },
 ];
 
+let vehicles = [];
+
 let nextSlotId = 4;
+let nextVehicleId = 1;
 
 module.exports = {
   slots,
+  vehicles,
   getNextSlotId: () => nextSlotId++,
+  getNextVehicleId: () => nextVehicleId++,
 };
