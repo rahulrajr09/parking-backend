@@ -1,0 +1,97 @@
+{
+  "info": {
+    "name": "Parking API - Training",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" }
+  ],
+  "item": [
+    {
+      "name": "Get all slots",
+      "request": { "method": "GET", "url": "{{baseUrl}}/slots" }
+    },
+    {
+      "name": "Get available car slots (query params)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/slots?status=available&type=car" }
+    },
+    {
+      "name": "Get slot by id",
+      "request": { "method": "GET", "url": "{{baseUrl}}/slots/1" }
+    },
+    {
+      "name": "Get slot - not found (404 demo)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/slots/999" }
+    },
+    {
+      "name": "Create slot",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"slotNumber\": \"C1\",\n  \"floor\": 3,\n  \"type\": \"car\"\n}"
+        },
+        "url": "{{baseUrl}}/slots"
+      }
+    },
+    {
+      "name": "Create slot - invalid body (400 demo)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{baseUrl}}/slots"
+      }
+    },
+    {
+      "name": "Update slot",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"occupied\"\n}" },
+        "url": "{{baseUrl}}/slots/1"
+      }
+    },
+    {
+      "name": "Delete slot",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/slots/3" }
+    },
+    {
+      "name": "Vehicle entry",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicleNumber\": \"KA01AB1234\",\n  \"slotId\": 1\n}"
+        },
+        "url": "{{baseUrl}}/vehicles/entry"
+      }
+    },
+    {
+      "name": "Vehicle entry - slot already occupied (400 demo)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"vehicleNumber\": \"KA01ZZ9999\",\n  \"slotId\": 1\n}"
+        },
+        "url": "{{baseUrl}}/vehicles/entry"
+      }
+    },
+    {
+      "name": "Vehicle exit",
+      "request": { "method": "PUT", "url": "{{baseUrl}}/vehicles/exit/1" }
+    },
+    {
+      "name": "Get all vehicle entries",
+      "request": { "method": "GET", "url": "{{baseUrl}}/vehicles" }
+    },
+    {
+      "name": "Unknown route (404 demo)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/foo" }
+    }
+  ]
+}
