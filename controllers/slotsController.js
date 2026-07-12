@@ -62,4 +62,16 @@ function updateSlot(req, res, next) {
   res.status(200).json({ success: true, data: slot });
 }
 
-module.exports = { getAllSlots, getSlotById, createSlot, updateSlot };
+// DELETE /slots/:id
+function deleteSlot(req, res, next) {
+  const index = slots.findIndex((s) => s.id === Number(req.params.id));
+
+  if (index === -1) {
+    return next(new AppError('Slot not found', 404));
+  }
+
+  const [removed] = slots.splice(index, 1);
+  res.status(200).json({ success: true, data: removed });
+}
+
+module.exports = { getAllSlots, getSlotById, createSlot, updateSlot, deleteSlot };
