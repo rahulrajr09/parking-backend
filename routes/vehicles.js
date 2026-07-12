@@ -1,48 +1,13 @@
 const express = require('express');
-const { slots, vehicles, getNextVehicleId } = require('../data/store');
+const { slots, vehicles } = require('../data/store');
 const AppError = require('../utils/AppError');
 const { validateVehicleEntry } = require('../middleware/validate');
+const { getAllVehicles, vehicleEntry } = require('../controllers/vehiclesController');
 
 const router = express.Router();
 
-router.get('/', (req, res) => {
-  const { status } = req.query;
-  let result = vehicles;
-
-  if (status) {
-    result = result.filter((v) => v.status === status);
-  }
-
-  res.status(200).json({ success: true, data: result });
-});
-
-router.post('/entry', validateVehicleEntry, (req, res, next) => {
-  const { vehicleNumber, slotId } = req.body;
-
-  const slot = slots.find((s) => s.id === Number(slotId));
-
-  if (!slot) {
-    return next(new AppError('Slot not found', 404));
-  }
-
-  if (slot.status === 'occupied') {
-    return next(new AppError('Slot is already occupied', 400));
-  }
-
-  slot.status = 'occupied';
-
-  const entry = {
-    id: getNextVehicleId(),
-    vehicleNumber,
-    slotId: slot.id,
-    entryTime: new Date().toISOString(),
-    exitTime: null,
-    status: 'parked',
-  };
-
-  vehicles.push(entry);
-  res.status(201).json({ success: true, data: entry });
-});
+router.get('/', getAllVehicles);
+router.post('/entry', validateVehicleEntry, vehicleEntry);
 
 router.put('/exit/:id', (req, res, next) => {
   const entry = vehicles.find((v) => v.id === Number(req.params.id));
