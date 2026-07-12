@@ -1,5 +1,7 @@
 const express = require('express');
 const { slots, getNextSlotId } = require('../data/store');
+const AppError = require('../utils/AppError');
+const { validateSlot } = require('../middleware/validate');
 
 const router = express.Router();
 
@@ -16,20 +18,20 @@ router.get('/', (req, res) => {
     result = result.filter((s) => s.type === type);
   }
 
-  res.json(result);
+  res.status(200).json({ success: true, data: result });
 });
 
-router.get('/:id', (req, res) => {
+router.get('/:id', (req, res, next) => {
   const slot = slots.find((s) => s.id === Number(req.params.id));
 
   if (!slot) {
-    return res.status(404).json({ message: 'Slot not found' });
+    return next(new AppError('Slot not found', 404));
   }
 
-  res.json(slot);
+  res.status(200).json({ success: true, data: slot });
 });
 
-router.post('/', (req, res) => {
+router.post('/', validateSlot, (req, res) => {
   const { slotNumber, floor, type } = req.body;
 
   const newSlot = {
@@ -41,14 +43,14 @@ router.post('/', (req, res) => {
   };
 
   slots.push(newSlot);
-  res.status(201).json(newSlot);
+  res.status(201).json({ success: true, data: newSlot });
 });
 
-router.put('/:id', (req, res) => {
+router.put('/:id', (req, res, next) => {
   const slot = slots.find((s) => s.id === Number(req.params.id));
 
   if (!slot) {
-    return res.status(404).json({ message: 'Slot not found' });
+    return next(new AppError('Slot not found', 404));
   }
 
   const { slotNumber, floor, type, status } = req.body;
@@ -58,18 +60,18 @@ router.put('/:id', (req, res) => {
   if (type !== undefined) slot.type = type;
   if (status !== undefined) slot.status = status;
 
-  res.json(slot);
+  res.status(200).json({ success: true, data: slot });
 });
 
-router.delete('/:id', (req, res) => {
+router.delete('/:id', (req, res, next) => {
   const index = slots.findIndex((s) => s.id === Number(req.params.id));
 
   if (index === -1) {
-    return res.status(404).json({ message: 'Slot not found' });
+    return next(new AppError('Slot not found', 404));
   }
 
   const [removed] = slots.splice(index, 1);
-  res.json({ message: 'Slot deleted', slot: removed });
+  res.status(200).json({ success: true, data: removed });
 });
 
 module.exports = router;

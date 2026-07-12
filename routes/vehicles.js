@@ -1,9 +1,10 @@
 const express = require('express');
 const { slots, vehicles, getNextVehicleId } = require('../data/store');
+const AppError = require('../utils/AppError');
+const { validateVehicleEntry } = require('../middleware/validate');
 
 const router = express.Router();
 
-// GET all vehicle entries (optionally filter by status)
 router.get('/', (req, res) => {
   const { status } = req.query;
   let result = vehicles;
@@ -12,21 +13,20 @@ router.get('/', (req, res) => {
     result = result.filter((v) => v.status === status);
   }
 
-  res.json(result);
+  res.status(200).json({ success: true, data: result });
 });
 
-// A vehicle enters the parking lot and is assigned a slot
-router.post('/entry', (req, res) => {
+router.post('/entry', validateVehicleEntry, (req, res, next) => {
   const { vehicleNumber, slotId } = req.body;
 
   const slot = slots.find((s) => s.id === Number(slotId));
 
   if (!slot) {
-    return res.status(404).json({ message: 'Slot not found' });
+    return next(new AppError('Slot not found', 404));
   }
 
   if (slot.status === 'occupied') {
-    return res.status(400).json({ message: 'Slot is already occupied' });
+    return next(new AppError('Slot is already occupied', 400));
   }
 
   slot.status = 'occupied';
@@ -41,19 +41,18 @@ router.post('/entry', (req, res) => {
   };
 
   vehicles.push(entry);
-  res.status(201).json(entry);
+  res.status(201).json({ success: true, data: entry });
 });
 
-// A vehicle exits - free up its slot
-router.put('/exit/:id', (req, res) => {
+router.put('/exit/:id', (req, res, next) => {
   const entry = vehicles.find((v) => v.id === Number(req.params.id));
 
   if (!entry) {
-    return res.status(404).json({ message: 'Vehicle entry not found' });
+    return next(new AppError('Vehicle entry not found', 404));
   }
 
   if (entry.status === 'exited') {
-    return res.status(400).json({ message: 'Vehicle has already exited' });
+    return next(new AppError('Vehicle has already exited', 400));
   }
 
   entry.exitTime = new Date().toISOString();
@@ -64,7 +63,7 @@ router.put('/exit/:id', (req, res) => {
     slot.status = 'available';
   }
 
-  res.json(entry);
+  res.status(200).json({ success: true, data: entry });
 });
 
 module.exports = router;
