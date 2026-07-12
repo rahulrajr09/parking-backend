@@ -2,34 +2,12 @@ const express = require('express');
 const { slots, getNextSlotId } = require('../data/store');
 const AppError = require('../utils/AppError');
 const { validateSlot } = require('../middleware/validate');
+const { getAllSlots, getSlotById } = require('../controllers/slotsController');
 
 const router = express.Router();
 
-// GET /slots?status=available&type=car
-router.get('/', (req, res) => {
-  const { status, type } = req.query;
-  let result = slots;
-
-  if (status) {
-    result = result.filter((s) => s.status === status);
-  }
-
-  if (type) {
-    result = result.filter((s) => s.type === type);
-  }
-
-  res.status(200).json({ success: true, data: result });
-});
-
-router.get('/:id', (req, res, next) => {
-  const slot = slots.find((s) => s.id === Number(req.params.id));
-
-  if (!slot) {
-    return next(new AppError('Slot not found', 404));
-  }
-
-  res.status(200).json({ success: true, data: slot });
-});
+router.get('/', getAllSlots);
+router.get('/:id', getSlotById);
 
 router.post('/', validateSlot, (req, res) => {
   const { slotNumber, floor, type } = req.body;
