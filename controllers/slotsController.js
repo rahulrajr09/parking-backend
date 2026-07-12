@@ -1,4 +1,4 @@
-const { slots } = require('../data/store');
+const { slots, getNextSlotId } = require('../data/store');
 const AppError = require('../utils/AppError');
 
 // GET /slots?status=&type=
@@ -28,4 +28,38 @@ function getSlotById(req, res, next) {
   res.status(200).json({ success: true, data: slot });
 }
 
-module.exports = { getAllSlots, getSlotById };
+// POST /slots
+function createSlot(req, res) {
+  const { slotNumber, floor, type } = req.body;
+
+  const newSlot = {
+    id: getNextSlotId(),
+    slotNumber,
+    floor,
+    type,
+    status: 'available',
+  };
+
+  slots.push(newSlot);
+  res.status(201).json({ success: true, data: newSlot });
+}
+
+// PUT /slots/:id
+function updateSlot(req, res, next) {
+  const slot = slots.find((s) => s.id === Number(req.params.id));
+
+  if (!slot) {
+    return next(new AppError('Slot not found', 404));
+  }
+
+  const { slotNumber, floor, type, status } = req.body;
+
+  if (slotNumber !== undefined) slot.slotNumber = slotNumber;
+  if (floor !== undefined) slot.floor = floor;
+  if (type !== undefined) slot.type = type;
+  if (status !== undefined) slot.status = status;
+
+  res.status(200).json({ success: true, data: slot });
+}
+
+module.exports = { getAllSlots, getSlotById, createSlot, updateSlot };
